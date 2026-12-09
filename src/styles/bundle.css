@@ -1288,3 +1288,40 @@ html {
     border-left: 0;
   }
 }
+
+/* ---- Hero console panel: read as data, aligned to the page ----
+   The design system centres every metric tile, gives the row equal 1fr
+   columns, and pins the `$ whoami` prompt and the monogram to opposite
+   corners. On this page that read wrongly three ways: the only centred text on
+   a page that is otherwise flush-left; a long note squeezed into half of a
+   ~337px panel and broken into three ragged centred lines (measured at 1440:
+   152px track, 3 lines) while the short tile beside it sat half empty; and a
+   56px head row holding a 61px prompt and a monogram 220px apart.
+
+   - Head: monogram first, prompt beside it, grouped at the left edge — the
+     terminal reading of "who am I" is the prompt next to the answer, and it
+     puts the panel's left edge where every other column's is.
+   - Tiles: flush-left, first tile with no inline-start padding, so figures sit
+     on the same edge as the monogram above them. Columns are sized to content
+     (`auto` max) instead of `1fr`, so the tile with the longer note takes the
+     width the short tile does not need. The floor is unchanged: the design
+     system's 120px, written in tokens the way `.cert-badge-jacket` does.
+   - Figures in tabular numerals, so digits sit in fixed cells like a table.
+   - Label and note use `text-wrap: balance`: short mono captions where a
+     single orphan word on the last line is the failure being fixed.
+   - The row breathes `space-6` under its hairline instead of `space-4`, which
+     was the cramped half; equal heights come from the grid row stretching
+     every tile, and the hairline dividers run the full row height. */
+.console-head { justify-content: flex-start; gap: var(--space-4); }
+.console-head .console-avatar { order: -1; }
+
+.metric-row {
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-12) * 2 + var(--space-6)), auto));
+  padding-top: var(--space-6);
+}
+.metric-tile { text-align: start; padding: 0 var(--space-4); }
+.metric-tile:first-child { padding-inline-start: 0; }
+.metric-tile:last-child { padding-inline-end: 0; }
+.metric-value { font-variant-numeric: tabular-nums; }
+.metric-label,
+.metric-note { text-wrap: balance; }
