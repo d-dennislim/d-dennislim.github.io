@@ -57,13 +57,13 @@ if (tooLong) {
          It sits to the left of the prompt rather than with the nav links, so
          it reads as the terminal's own control instead of a sixth section
          link — and a keyboard user meets the stop before the motion it
-         governs. It follows §16 Iconography like the theme toggle and shares
-         its rule in bundle.css. Rendered here rather than created by the
+         governs. It is the design system's `.icon-button`, the same base as
+         the theme toggle (ThemeToggle/README.md). Rendered here rather than created by the
          script, so its 44px is held from first paint and revealing it shifts
          nothing; it stays invisible until the script confirms something is
          actually moving. */
       <button
-        class="prompt-pause"
+        class="icon-button prompt-pause"
         type="button"
         id="prompt-pause"
         aria-pressed="false"

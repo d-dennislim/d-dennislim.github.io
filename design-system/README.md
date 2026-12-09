@@ -34,13 +34,13 @@ Certifications carry the page's only joke, once, in the Golden Jacket tile and a
 
 **Elevation.** Carried by surface colour first. `shadow-sm` is for the sticky nav; `shadow-md` appears on a card only while hovered. Nothing rests with a shadow.
 
-**Layout.** Each section has one asymmetry that earns it: the nav is sticky with a `brand` rule under it; About is a two-up with a `console-panel` beside the bio; Experience is a rail with `brand` dots rather than boxed cards; Certifications is a hex shelf on a `surface-sunken` band; Projects is a bento with exactly one featured tile spanning the row. Content is held to `container`, case studies to `container-narrow`, long prose to `measure-prose`. Everything collapses to one column by 780px (hero) and 720px (grids).
+**Layout.** Each section has one asymmetry that earns it: the nav is sticky with a `brand` rule under it (and scrolls away below 720px, where it wraps); About is a two-up with a `console-panel` beside the bio; Experience is a rail with `brand` dots rather than boxed cards; Certifications is a hex shelf on a `surface-sunken` band; Projects is a bento with exactly one featured tile spanning the row. Content is held to `container`, case studies to `container-narrow`, long prose to `measure-prose`. Everything collapses to one column by 780px (hero) and 720px (grids).
 
 **Motion.** Declared at the top of `bundle.css`, not in tokens: `--duration-fast` (120ms) for colour and border, `--duration-base` (200ms) for transform and shadow, one easing. Hover lifts a card 2px and nothing else moves on its own. The whole scale is disabled under `prefers-reduced-motion`.
 
 ## Iconography
 
-No icon font is bundled. Glyphs are inline SVG paths sized to the type scale, stroked 1.5px, `ink-muted` at rest and `brand` on hover — outlined throughout, never mixed with filled.
+No icon font is bundled. Glyphs are inline SVG paths sized to the type scale, stroked 1.5px, `ink-muted` at rest and `brand` on hover — outlined throughout, never mixed with filled. A glyph-only control is an `.icon-button` (see `components/ThemeToggle`): a 44px target with a 24px (`space-6`) glyph.
 
 The one distinct shape in the system is the certification hexagon, which matches the shape AWS's own Credly badges use. Don't ship AWS's actual badge artwork or service icon set from a personal site without checking their current asset terms; the hex outline and `accent-aws` fill carry the signal without redistributing their assets.
 

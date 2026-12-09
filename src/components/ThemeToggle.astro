@@ -1,11 +1,10 @@
 ---
 /**
- * ThemeToggle — a site addition, not a design-system component.
+ * ThemeToggle — design-system/components/ThemeToggle
  *
- * CLAUDE.md requires a manual toggle; the design system has no component for
- * one, so this follows §16 Iconography instead: an outlined inline SVG glyph,
- * 1.5px stroke, sized to the type scale, ink-muted at rest and brand on hover.
- * Styles live in the marked "site additions" block at the foot of bundle.css.
+ * `.icon-button.theme-toggle`: an outlined inline SVG glyph, 1.5px stroke,
+ * ink-muted at rest and brand on hover (§16 Iconography). Styles come from
+ * the design system's bundle.css, above the site-additions fence.
  *
  * The button shows what clicking it will do, so the glyph is the opposite of
  * the current mode. Which glyph shows is decided in CSS off the resolved
@@ -17,7 +16,7 @@
 ---
 
 <button
-  class="theme-toggle"
+  class="icon-button theme-toggle"
   type="button"
   id="theme-toggle"
   aria-pressed="false"

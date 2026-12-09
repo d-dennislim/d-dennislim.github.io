@@ -10,3 +10,5 @@ Do:
 
 Don't:
 - Don't use two `btn-primary`s in the same view — if two actions feel equally important, they aren't; pick one.
+
+Unavailable actions: for an action whose destination doesn't exist yet, use a `<button>` with `aria-disabled="true"`, a `title` giving the reason, and the same reason in a `.visually-hidden` span — not the `disabled` attribute, which removes the control from the tab order and often from the accessibility tree. `aria-disabled` keeps pointer events so the `not-allowed` cursor and the tooltip actually appear; hover and active are reset to the variant's resting state so it never lights up as if it were live. Never put `aria-disabled` on an `<a href>`: the link still navigates.
