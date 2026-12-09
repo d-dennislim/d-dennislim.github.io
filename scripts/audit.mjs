@@ -28,10 +28,13 @@
  * is a person's job and this script records when one was last done rather
  * than pretending to have done it.
  */
-import { createServer } from 'node:http';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createSecureServer } from 'node:http2';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, resolve, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import lighthouse from 'lighthouse';
 import * as chromeLauncher from 'chrome-launcher';
 
@@ -77,8 +80,29 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-const server = createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost');
+const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.json', '.webmanifest', '.svg', '.xml', '.txt']);
+
+/* HTTPS + HTTP/2, as the deploy is (GitHub Pages answers `HTTP/2 200`).
+   Lighthouse's simulator models a connection per request over HTTP/1.1 —
+   each one paying its own handshake and TCP slow start — and one shared,
+   warm connection over h2, so an HTTP/1.1 origin charged the page round trips
+   production never makes. Browsers only speak h2 over TLS, hence a throwaway
+   self-signed certificate per run, which Chrome is told to accept below.
+   `allowHTTP1` keeps it reachable by anything that can't negotiate h2. */
+const certDir = mkdtempSync(join(tmpdir(), 'audit-cert-'));
+execFileSync('openssl', [
+  'req', '-x509', '-nodes', '-newkey', 'rsa:2048', '-days', '1',
+  '-subj', '/CN=127.0.0.1',
+  '-keyout', join(certDir, 'key.pem'), '-out', join(certDir, 'cert.pem'),
+], { stdio: 'ignore' });
+const tls = {
+  key: readFileSync(join(certDir, 'key.pem')),
+  cert: readFileSync(join(certDir, 'cert.pem')),
+};
+rmSync(certDir, { recursive: true, force: true });
+
+const server = createSecureServer({ ...tls, allowHTTP1: true }, (req, res) => {
+  const url = new URL(req.url, 'https://localhost');
   /* `normalize` then a prefix test: a request is allowed to reach dist/ and
      nothing above it. */
   let file = resolve(DIST, `.${normalize(decodeURIComponent(url.pathname))}`);
@@ -91,24 +115,38 @@ const server = createServer((req, res) => {
     res.writeHead(404).end('not found');
     return;
   }
-  const body = readFileSync(file);
-  res.writeHead(200, {
+  let body = readFileSync(file);
+  const headers = {
     'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
     /* Long-lived, like a CDN would: an audit against a no-cache origin
        measures the origin's headers, not the page. */
     'cache-control': 'public, max-age=31536000',
-  });
+  };
+  /* Gzip text, as the deploy does. GitHub Pages answers `content-encoding:
+     gzip` for HTML, CSS, JS, JSON, SVG and XML (checked against the live site:
+     the home page is ~6 KB on the wire, ~25 KB raw). Serving those raw put
+     ~37 KB of HTML + CSS on the critical path that production never sends.
+     Neither this nor h2 moves LCP much alone (1654ms h2-only, 1579ms
+     gzip-only, 5-run medians); together they are what Pages serves, and
+     1204ms. woff2, AVIF, WebP and PNG are already compressed and go out
+     as-is, as on Pages. */
+  if (COMPRESSIBLE.has(extname(file)) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
+    body = gzipSync(body);
+    headers['content-encoding'] = 'gzip';
+    headers.vary = 'Accept-Encoding';
+  }
+  res.writeHead(200, headers);
   res.end(body);
 });
 
 await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
 const { port } = server.address();
-const target = `http://127.0.0.1:${port}/`;
+const target = `https://127.0.0.1:${port}/`;
 
 /* ------------------------------------------------------------- lighthouse -- */
 
 const chrome = await chromeLauncher.launch({
-  chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu'],
+  chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu', '--ignore-certificate-errors'],
 });
 
 let result;
