@@ -2,7 +2,17 @@
 /**
  * Certifications — design-system/components/Certifications
  *
- * A shelf of hex badges with the Golden Jacket beneath it.
+ * A shelf of hex badges with the Golden Jacket beside it — or beneath it,
+ * where the section is narrower than its full container width.
+ *
+ * ## The jacket's place
+ *
+ * The tier rows are as wide as their longest row and no wider, so at full
+ * container width they leave a column free on the right. The jacket takes it,
+ * as a feature tile centred against the shelf with its caption under it, rather
+ * than sitting alone in a row of its own below a divider, where the page's most
+ * distinctive credential read as a footnote. The switch is a container query
+ * on `.cert-layout`, not a viewport breakpoint: see the rule in bundle.css.
  *
  * ## Grouping — by tier, and labelled
  *
@@ -119,95 +129,104 @@ const JACKET_W = Math.round(JACKET_H * 0.866);
   {sectionIndex && <span class="label section-index">{sectionIndex}</span>}
 </div>
 
-<div class="cert-tiers">
-  {
-    groups.map((group) => (
-      <>
-        <TierHeading class="label cert-tier-label">{group.label}</TierHeading>
-        <ul class="cert-shelf">
-          {group.certs.map((cert) => {
-            const code = (
+<div class="cert-layout">
+  <div class="cert-body">
+    <div class="cert-tiers">
+      {
+        groups.map((group) => (
+          <>
+            {/* The count is derived, never authored, and hidden from assistive
+                tech: the list that follows already announces its own length. */}
+            <TierHeading class="label cert-tier-label">
+              {group.label}{' '}
+              <span class="cert-tier-count" aria-hidden="true">· {group.certs.length}</span>
+            </TierHeading>
+            <ul class="cert-shelf">
+              {group.certs.map((cert) => {
+                const code = (
+                  <span class="cert-code">
+                    {lines(cert.code).map((line, index) => (
+                      <>
+                        {index > 0 && <br />}
+                        {line}
+                      </>
+                    ))}
+                  </span>
+                );
+
+                const art = cert.art && (
+                  <picture class="cert-art">
+                    <source srcset={`/badges/${cert.art}-256.avif`} type="image/avif" />
+                    <source srcset={`/badges/${cert.art}-256.webp`} type="image/webp" />
+                    <img
+                      src={`/badges/${cert.art}-256.webp`}
+                      width={ART_W}
+                      height={ART_H}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                );
+
+                /* Linked: the <a> carries the only accessible name, so the badge drops
+                   role="img" and the artwork is decorative. Unlinked: the badge keeps
+                   role="img" and names itself, exactly as it did before art existed. */
+                return (
+                  <li>
+                    {cert.verifyUrl ? (
+                      <a class="cert-link" href={cert.verifyUrl} aria-label={`${cert.name} — verify on Credly`}>
+                        <span class="cert-badge">
+                          {code}
+                          {art}
+                        </span>
+                      </a>
+                    ) : (
+                      <span class="cert-badge" role="img" aria-label={cert.name}>
+                        {code}
+                        {art}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ))
+      }
+    </div>
+
+    {
+      jacket && (
+        <div class="cert-jacket-block">
+          <div class="cert-badge cert-badge-jacket" role="img" aria-label={jacket.name}>
+            {jacket.art ? (
+              <picture class="cert-art">
+                <source srcset={`/badges/${jacket.art}-256.avif`} type="image/avif" />
+                <source srcset={`/badges/${jacket.art}-256.webp`} type="image/webp" />
+                <img
+                  src={`/badges/${jacket.art}-256.webp`}
+                  width={JACKET_W}
+                  height={JACKET_H}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            ) : (
               <span class="cert-code">
-                {lines(cert.code).map((line, index) => (
+                {lines(jacket.code).map((line, index) => (
                   <>
                     {index > 0 && <br />}
                     {line}
                   </>
                 ))}
               </span>
-            );
-
-            const art = cert.art && (
-              <picture class="cert-art">
-                <source srcset={`/badges/${cert.art}-256.avif`} type="image/avif" />
-                <source srcset={`/badges/${cert.art}-256.webp`} type="image/webp" />
-                <img
-                  src={`/badges/${cert.art}-256.webp`}
-                  width={ART_W}
-                  height={ART_H}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-            );
-
-            /* Linked: the <a> carries the only accessible name, so the badge drops
-               role="img" and the artwork is decorative. Unlinked: the badge keeps
-               role="img" and names itself, exactly as it did before art existed. */
-            return (
-              <li>
-                {cert.verifyUrl ? (
-                  <a class="cert-link" href={cert.verifyUrl} aria-label={`${cert.name} — verify on Credly`}>
-                    <span class="cert-badge">
-                      {code}
-                      {art}
-                    </span>
-                  </a>
-                ) : (
-                  <span class="cert-badge" role="img" aria-label={cert.name}>
-                    {code}
-                    {art}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </>
-    ))
-  }
+            )}
+          </div>
+          <p class="body-sm cert-caption">{jacket.caption}</p>
+        </div>
+      )
+    }
+  </div>
 </div>
-
-{
-  jacket && (
-    <div class="cert-jacket-block">
-      <div class="cert-badge cert-badge-jacket" role="img" aria-label={jacket.name}>
-        {jacket.art ? (
-          <picture class="cert-art">
-            <source srcset={`/badges/${jacket.art}-256.avif`} type="image/avif" />
-            <source srcset={`/badges/${jacket.art}-256.webp`} type="image/webp" />
-            <img
-              src={`/badges/${jacket.art}-256.webp`}
-              width={JACKET_W}
-              height={JACKET_H}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-        ) : (
-          <span class="cert-code">
-            {lines(jacket.code).map((line, index) => (
-              <>
-                {index > 0 && <br />}
-                {line}
-              </>
-            ))}
-          </span>
-        )}
-      </div>
-      <p class="body-sm cert-caption">{jacket.caption}</p>
-    </div>
-  )
-}
