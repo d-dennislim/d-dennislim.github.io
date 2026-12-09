@@ -981,11 +981,12 @@ body {
 
    The switch is a container query on the section's own width, not a viewport
    breakpoint, and it is the --container token: side by side needs the tier
-   rows (765px with counts, measured) + a space-8 gap + the 132px jacket, 929px,
-   which only the full 960px container supplies — at a 961px viewport the inner
-   is 897px and the jacket would not fit. So it switches on exactly when the
-   section is at its full width, the same reasoning as the 960px badge step
-   above. Below it, the stacked order and the divider are unchanged.
+   rows (765px with counts, measured) + a space-8 gap + the 132px jacket, 929px.
+   At a 961px viewport the inner is 897px and it doesn't fit; the bare minimum
+   arrives around 993px with the caption squeezed to the jacket's own width.
+   The full 960px container is the nearest token above that, so the layout
+   switches when the section is at full width, the same reasoning as the 960px
+   badge step above. Below it, the stacked order and the divider are unchanged.
 
    The jacket's size is untouched: still the shelf badge plus one space-6 step. */
 .cert-layout { container-type: inline-size; }
