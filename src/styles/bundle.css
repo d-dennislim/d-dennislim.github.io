@@ -1258,20 +1258,25 @@ html {
    Their `border` hairlines (decorative, so not `border-strong`) then sit at
    the same height whatever their copy length, and the footer bottom-aligns
    its contents so the routes share a baseline too. Tags to hairline is
-   space-6 in every card at every width (the featured card's space-8 column
-   gap becomes its row gap when it stacks, so it is reset there). Without the subgrid the routes
+   space-6 in every card at every width (the featured card's one column takes
+   space-6 as its gap in place of the design system's space-8). Without the subgrid the routes
    line up but the hairlines don't, because one footer carries a note and the
    other doesn't. A browser without subgrid falls back to the flex column
    above with the footer pushed down by `margin-top: auto` — routes aligned,
    hairlines not, nothing broken.
 
-   Featured card: keeps the preview's two-pane split (`1.3fr 1fr`, space-8),
-   but as body | footer rather than the preview's prose | tags+links. The
-   footer stretches to the pane's full height with a vertical hairline and
-   bottom-aligns its note and route, so the route sits at the tile's
-   bottom-right — the corner it holds in every plain card — and the tags stay
-   beside the description. Below 720px the design system stacks it to one
-   column; the hairline turns horizontal again, footer last.
+   Featured card: one full-width column with the plain cards' anatomy, not
+   the preview's two-pane split. Split as body | footer, the right pane held
+   only the note and route, bottom-aligned behind a vertical hairline, so its
+   upper half sat empty at every wide width; an empty pane is worse than one
+   column. It reads as featured by the eyebrow and the full-row span. The
+   title stays `h2`: the next step, `h1`, is the section title's size, and a
+   card title the size of "Projects" above it would flatten the hierarchy. The
+   description is held to `measure-prose`, because at the full row it would
+   otherwise run past 100 characters a line. The footer becomes a row across
+   the tile under the same top hairline as the plain cards — note left, route
+   right, centred on each other — and stacks note-over-route at 720px and
+   below, where the row is too narrow to hold both.
 
    Inside the body, spacing is margins on a gap-less column, reproducing the
    preview's rhythm: eyebrow → title space-1, title → meta space-1, prose
@@ -1311,20 +1316,23 @@ html {
   .project-card:not(.featured) .project-footer { margin-top: 0; align-self: stretch; }
 }
 
-.project-card.featured .project-footer {
-  align-self: stretch;
-  margin-top: 0;
-  padding-top: 0;
-  padding-left: var(--space-6);
-  border-top: 0;
-  border-left: 1px solid var(--border);
+.project-card.featured {
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
 }
+.project-card.featured .project-body > .project-desc { max-width: var(--measure-prose); }
+.project-card.featured .project-footer {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-6);
+  margin-top: 0;
+}
+.project-card.featured .project-footer .project-links { flex: none; margin-left: auto; }
 @media (max-width: 720px) {
-  .project-card.featured { row-gap: var(--space-6); }
   .project-card.featured .project-footer {
-    padding-top: var(--space-3);
-    padding-left: 0;
-    border-top: 1px solid var(--border);
-    border-left: 0;
+    flex-direction: column;
+    align-items: flex-start;
   }
+  .project-card.featured .project-footer .project-links { margin-left: 0; }
 }
