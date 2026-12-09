@@ -12,3 +12,5 @@ Do:
 Don't:
 - Don't put a contact form here unless something actually receives it — a form that silently fails is worse than no form.
 - Don't list every social account; two or three routes, the ones you actually check.
+
+The plain-text address (`.contact-direct`) sits `space-4` below the lead line; the class carries that margin, so the markup needs no inline style. On a full page the eyebrow goes in a `.section-head` above the card, not inside it, so its section index lines up with every other section's (see PortfolioPage).

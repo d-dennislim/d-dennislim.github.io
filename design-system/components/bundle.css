@@ -85,7 +85,24 @@ a { color: inherit; }
 }
 
 .section-title { margin: 0; }
-.section-index { font-family: var(--font-mono); color: var(--ink-muted); }
+
+/* Every section carries an index (`01 / 05` … `05 / 05`), not only the ones
+   with a title: a counter that names a total and then skips numbers invites
+   the reader to count and refuses to let them. See PortfolioPage/README.md.
+
+   In a head with a title, the eyebrow and title are wrapped in a div and the
+   eyebrow sits space-1 above the title. In an eyebrow-only head the eyebrow is
+   a direct child and takes no bottom margin, so the head is one line tall and
+   `.section-head`'s own space-8 does all the spacing. The child combinator is
+   the test, so the order of these two rules matters. */
+.section-head .section-eyebrow { margin-bottom: var(--space-1); }
+.section-head > .section-eyebrow { margin-bottom: 0; }
+
+/* `margin-left: auto` rather than relying on `justify-content: space-between`:
+   `.section-head` wraps, and once a long title takes a full row the index is
+   alone on the next one, where space-between no longer applies and it would
+   sit hard left. Auto margin keeps it flush right on whichever row it lands. */
+.section-index { font-family: var(--font-mono); color: var(--ink-muted); margin-left: auto; }
 
 /* ---- Nav ---- */
 
@@ -96,6 +113,7 @@ a { color: inherit; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap; /* WCAG 1.4.10 reflow — see "Wrapping" below */
   gap: var(--space-4);
   padding: var(--space-3) var(--space-8);
   background: var(--surface-raised);
@@ -119,8 +137,15 @@ a { color: inherit; }
   background: var(--brand);
 }
 
+/* Controls that sit beside the links but aren't section links (the theme
+   toggle) go in `.navbar-end` with the list, not inside it, so they are never
+   announced as a link in the list. */
+.navbar-end { display: flex; align-items: center; gap: var(--space-6); flex-wrap: wrap; min-width: 0; }
+
 .navbar-links {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: var(--space-6);
   list-style: none;
   margin: 0;
@@ -140,6 +165,86 @@ a { color: inherit; }
 .navbar-links a:hover { color: var(--ink); border-bottom-color: var(--border-strong); }
 .navbar-links a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--brand); }
 
+/* Wrapping — WCAG 2.2 AA 1.4.10 (no horizontal scroll at 320px effective
+   width). Five links plus a toggle can't fit one row at 360px; without
+   `flex-wrap` on the bar, `.navbar-end` and `.navbar-links` the bar forced a
+   563px-wide document there. `min-width: 0` is the part that matters: a flex
+   item won't shrink below its content's min-content width by default, so
+   without it the list overflows instead of wrapping. Below 720px the padding
+   and link gap step down to match the step `.section` makes there. */
+@media (max-width: 720px) {
+  .navbar { padding: var(--space-3) var(--space-4); }
+  .navbar-links { gap: var(--space-4); }
+}
+
+/* Anchor targets clear the sticky bar, and glide there.
+
+   `scroll-padding-top` on the scroll container offsets every in-page jump at
+   once (nav links, `#top`, the skip link). The bar is 70px — the 44px target
+   floor, its space-3 padding top and bottom, its 2px rule — and the offset is
+   deliberately one space-3 short of that: clearing the bar exactly put a full
+   space-16 between bar and eyebrow, which read as a gap. The 14px the bar then
+   overlaps is `.section`'s empty top padding, never content; the premise to
+   keep true is that an anchor target has at least space-3 of empty space above
+   its first painted content.
+
+   `scroll-behavior: smooth` only ever runs in answer to a click, never on load
+   (§19). Its duration is the browser's, so it has no place in the motion scale.
+   The reduced-motion block below resets it with `scroll-behavior: auto
+   !important` on `*`, which `html` matches — keep that selector on `*`. */
+:root { --anchor-offset: calc(44px + var(--space-3)); } /* 44px: the WCAG target floor the bar's height is built on */
+html {
+  scroll-padding-top: var(--anchor-offset);
+  scroll-behavior: smooth;
+}
+
+/* Below 720px the bar scrolls away with the page. It wraps as the viewport
+   narrows (70px, then 106, 174 and 234px at 360px) at widths set by the link
+   labels' pixel width, not the token scale, so no single offset tracks it —
+   and a 234px bar would hold a third of a 360x640 screen. Static, every anchor
+   lands flush and the offset goes back to nothing. */
+@media (max-width: 720px) {
+  .navbar { position: static; }
+  html { scroll-padding-top: 0; }
+}
+
+/* ---- Icon button and theme toggle ---- */
+
+/* A glyph-only control, following Iconography: outlined 1.5px-stroke SVG,
+   ink-muted at rest, brand on hover. The glyph is 24px, which is space-6. */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;  /* WCAG 2.5.5 target size — an accessibility floor, not a style choice */
+  min-height: 44px; /* WCAG 2.5.5 target size */
+  padding: var(--space-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard);
+}
+.icon-button:hover { color: var(--brand); border-color: var(--border-strong); }
+.icon-button svg { display: block; width: var(--space-6); height: var(--space-6); }
+
+/* The toggle shows what pressing it will do. Which glyph shows is decided
+   here off the same resolved-theme pair tokens.css uses, so it is right at
+   first paint and with JavaScript off. Light is the default. */
+.theme-toggle [data-theme-icon="sun"] { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle [data-theme-icon="moon"] { display: none; }
+  :root:not([data-theme="light"]) .theme-toggle [data-theme-icon="sun"] { display: block; }
+}
+:root[data-theme="dark"] .theme-toggle [data-theme-icon="moon"] { display: none; }
+:root[data-theme="dark"] .theme-toggle [data-theme-icon="sun"] { display: block; }
+
+@media print {
+  .theme-toggle { display: none; }
+}
+
 /* ---- Hero ---- */
 
 .hero {
@@ -155,6 +260,7 @@ a { color: inherit; }
 .hero-role { color: var(--accent); margin: 0 0 var(--space-4) 0; }
 .hero-bio { color: var(--ink); max-width: 56ch; margin: 0 0 var(--space-6) 0; }
 .hero-links { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.hero-status { margin: 0 0 var(--space-4) 0; }
 
 .console-panel {
   background: var(--surface-raised);
@@ -165,7 +271,14 @@ a { color: inherit; }
   flex-direction: column;
   gap: var(--space-4);
 }
-.console-head { display: flex; align-items: center; justify-content: space-between; }
+/* The head groups monogram and prompt at the panel's left edge: the terminal
+   reading of "who am I" is the prompt next to its answer, and it keeps the
+   panel's left edge where every other column's is. Pinning them to opposite
+   corners left a 56px row holding two small items ~220px apart. The monogram
+   comes first visually (`order: -1`) while the prompt stays first in source. */
+.console-head { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-4); }
+.console-head .console-avatar { order: -1; }
+.console-prompt { color: var(--ink-muted); }
 .console-avatar {
   width: 56px;
   height: 56px;
@@ -182,29 +295,41 @@ a { color: inherit; }
 
 /* ---- Metrics: reusable outside the hero ---- */
 
+/* Read as data, flush-left like the rest of the page. Columns are sized to
+   content (`auto` max) rather than equal `1fr`, so a tile with a longer note
+   takes the width a short tile doesn't need instead of breaking into ragged
+   lines; the 120px floor is written in tokens (2 x space-12 + space-6). The
+   row breathes space-6 under its hairline. Equal heights come from the grid
+   row stretching every tile, so the dividers run the full row height. */
 .metric-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-12) * 2 + var(--space-6)), auto));
   border-top: 1px solid var(--border);
-  padding-top: var(--space-4);
+  padding-top: var(--space-6);
   margin: 0;
 }
 /* NB: the tile class is .metric-tile, not .metric — `metric` is a type style
-   name in tokens.json and compiles to its own .metric class. */
+   name in tokens.json and compiles to its own .metric class.
+   The first tile has no inline-start padding, so its figure sits on the same
+   edge as everything above it. */
 .metric-tile {
-  text-align: center;
-  padding: 0 var(--space-2);
+  text-align: start;
+  padding: 0 var(--space-4);
   border-right: 1px solid var(--border);
 }
-.metric-tile:last-child { border-right: none; }
+.metric-tile:first-child { padding-inline-start: 0; }
+.metric-tile:last-child { border-right: none; padding-inline-end: 0; }
+/* Tabular numerals, so digits sit in fixed cells like a table. */
 .metric-value {
   font-family: var(--font-mono);
   color: var(--ink);
   display: block;
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
-.metric-label { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; }
-.metric-note { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; }
+/* Short mono captions: balance them so no single word sits alone on a line. */
+.metric-label { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; text-wrap: balance; }
+.metric-note { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; text-wrap: balance; }
 
 /* ---- Buttons: every state defined ---- */
 
@@ -238,8 +363,17 @@ a { color: inherit; }
 .btn[aria-disabled="true"], .btn:disabled {
   opacity: var(--opacity-disabled);
   cursor: not-allowed;
-  pointer-events: none;
 }
+.btn:disabled { pointer-events: none; }
+
+/* `aria-disabled` keeps pointer events, which is what lets the `not-allowed`
+   cursor above apply and a `title` tooltip appear at all. It also brings hover
+   and active back, so each is reset to the variant's resting value — a
+   disabled control must not light up as if it were live. Because pointer
+   events reach it, `aria-disabled` goes on a <button>, never an <a href>. */
+.btn[aria-disabled="true"]:active { transform: none; }
+.btn-secondary[aria-disabled="true"]:hover { border-color: var(--border-strong); color: var(--ink); }
+.btn-primary[aria-disabled="true"]:hover { background: var(--brand); }
 
 .btn[aria-busy="true"] { color: transparent; position: relative; pointer-events: none; }
 .btn[aria-busy="true"]::after {
@@ -325,7 +459,7 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-6);
   transition: transform var(--duration-base) var(--ease-standard),
               box-shadow var(--duration-base) var(--ease-standard),
               border-color var(--duration-fast) var(--ease-standard);
@@ -333,18 +467,24 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
 .project-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
 .project-card.is-selected { border-color: var(--brand); }
 
+/* The featured card is one full-width column with the plain cards' anatomy.
+   A two-pane split left the right pane holding only the footer, its upper
+   half empty at every wide width. It reads as featured by its eyebrow and the
+   full-row span. */
 .project-card.featured {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: var(--space-8);
+  grid-template-columns: 1fr;
   align-items: start;
 }
-@media (max-width: 720px) { .project-card.featured { grid-template-columns: 1fr; } }
 
 .project-eyebrow { color: var(--accent); }
 .project-title { margin: 0; }
 .project-desc { margin: 0; color: var(--ink); }
+/* Optional: a generalised sector/period line under the title ("a retail
+   client · 2024"), and a note saying why a card has no link. */
+.project-meta { margin: 0; color: var(--ink-muted); }
+.project-note { margin: 0; margin-top: auto; color: var(--ink-muted); }
 .project-links { display: flex; gap: var(--space-4); margin-top: auto; }
 .project-links a {
   display: inline-flex; align-items: center; min-height: 44px;
@@ -352,6 +492,72 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
   transition: color var(--duration-fast) var(--ease-standard);
 }
 .project-links a:hover { color: var(--brand); text-decoration: underline; }
+
+/* Card anatomy: `.project-body` then `.project-footer`, in that reading order.
+   The body runs eyebrow → title → meta → description → tags, so the tags sit
+   under the sentence they qualify; the footer carries the note and the route
+   it explains, behind a decorative `border` hairline.
+
+   Inside the body, spacing is margins on a gap-less column: eyebrow → title
+   space-1, title → meta space-1, prose space-3, tags space-4. Tags to hairline
+   is the card's own space-6 gap, in every card at every width. */
+.project-body { display: flex; flex-direction: column; }
+.project-card .project-body > .project-title { margin-top: 0; }
+.project-card .project-body > .project-eyebrow + .project-title { margin-top: var(--space-1); }
+.project-card .project-body > .project-meta { margin-top: var(--space-1); }
+.project-card .project-body > .project-desc { margin-top: var(--space-3); }
+.project-card .project-body > .tag-row { margin-top: var(--space-4); }
+
+.project-footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.project-footer .project-note { margin-top: 0; }
+.project-footer .project-links { margin-top: 0; }
+
+/* Plain cards: each tile spans two rows of `.project-grid` and takes them as a
+   subgrid, so siblings in a row share one body track and one footer track —
+   their hairlines sit at the same height whatever their copy length, and the
+   bottom-aligned footers put the routes on one baseline. Without subgrid the
+   flex column above still pushes the footer down: routes aligned, hairlines
+   not, nothing broken. */
+@supports (grid-template-rows: subgrid) {
+  .project-card:not(.featured) {
+    grid-row: span 2;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+  /* In a grid area `margin-top: auto` bottom-aligns the item, so a footer
+     shorter than its track would sink below its sibling's hairline. Stretch
+     it to the track; its own `justify-content: flex-end` keeps the route down. */
+  .project-card:not(.featured) .project-footer { margin-top: 0; align-self: stretch; }
+}
+
+/* Featured card: the description is held to `measure-prose`, since at the
+   full row it would otherwise run past 100 characters a line. The footer
+   becomes a row under the same hairline — note left, route right — and stacks
+   note-over-route at 720px and below, where the row can't hold both. */
+.project-card.featured .project-body > .project-desc { max-width: var(--measure-prose); }
+.project-card.featured .project-footer {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-6);
+  margin-top: 0;
+}
+.project-card.featured .project-footer .project-links { flex: none; margin-left: auto; }
+@media (max-width: 720px) {
+  .project-card.featured .project-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .project-card.featured .project-footer .project-links { margin-left: 0; }
+}
 
 /* ---- Status ---- */
 
@@ -496,7 +702,7 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
 .contact-heading { margin: 0 0 var(--space-2) 0; }
 .contact-lead { margin: 0; color: var(--ink-muted); max-width: 44ch; }
 .contact-actions { display: flex; flex-direction: column; gap: var(--space-3); }
-.contact-direct { color: var(--ink-muted); }
+.contact-direct { color: var(--ink-muted); margin-top: var(--space-4); }
 .contact-direct a { color: var(--brand); }
 
 /* ---- Footer ---- */
@@ -509,6 +715,16 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+/* The footer's content sits in the same centred `container` column as every
+   section above it: the inline padding is whatever centres a container-wide
+   column, never less than the section's own gutter (space-8, space-4 at 720px
+   and below, matching `.section`). The markup needs no `.section-inner`. */
+.footer {
+  padding-inline: max(var(--space-8), calc((100% - var(--container)) / 2));
+}
+@media (max-width: 720px) {
+  .footer { padding-inline: var(--space-4); }
 }
 .footer a { color: var(--ink-muted); text-decoration: none; }
 .footer a:hover { color: var(--brand); text-decoration: underline; }

@@ -4,25 +4,34 @@
 
   <nav class="navbar">
     <a class="navbar-mark" href="#top">you@yourdomain:~$<span class="prompt-cursor"></span></a>
-    <ul class="navbar-links">
-      <li><a href="#about" aria-current="page">About</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#certifications">Certifications</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
+    <div class="navbar-end">
+      <ul class="navbar-links">
+        <li><a href="#about" aria-current="page">About</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#certifications">Certifications</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button class="icon-button theme-toggle" type="button" aria-pressed="false" aria-label="Dark mode">
+        <svg data-theme-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"></path></svg>
+        <svg data-theme-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2M12 20v2M4.2 4.2l1.5 1.5M18.3 18.3l1.5 1.5M2 12h2M20 12h2M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"></path></svg>
+      </button>
+    </div>
   </nav>
 
   <main id="main">
     <section class="section" id="about">
       <div class="section-inner">
+        <div class="section-head">
+          <p class="label section-eyebrow">About</p>
+          <span class="label section-index">01 / 05</span>
+        </div>
         <div class="hero">
           <div class="hero-main">
-            <p class="label section-eyebrow">About</p>
             <h1 class="display hero-name">Your Name</h1>
             <p class="body hero-role">AWS Solutions Architect &amp; Cloud Engineer</p>
             <p class="body hero-bio">I design and build AWS infrastructure with CDK, focusing on cost-aware, secure-by-default architectures. Recently: migrating monoliths to containers and cutting cloud spend through right-sizing and Spot.</p>
-            <p class="status status-success" style="margin:0 0 16px 0"><span class="status-dot"></span><span class="body-sm">Open to new engagements</span></p>
+            <p class="status status-success hero-status"><span class="status-dot"></span><span class="body-sm">Open to new engagements</span></p>
             <div class="hero-links">
               <a class="btn btn-primary" href="#contact">Email me</a>
               <a class="btn btn-secondary" href="#">GitHub</a>
@@ -31,7 +40,7 @@
           </div>
           <div class="console-panel">
             <div class="console-head">
-              <span class="label" style="color:var(--ink-muted)">$ whoami</span>
+              <span class="label console-prompt">$ whoami</span>
               <div class="console-avatar">YN</div>
             </div>
             <div class="metric-row">
@@ -53,7 +62,7 @@
       <div class="section-inner">
         <div class="section-head">
           <div>
-            <p class="label section-eyebrow" style="margin-bottom:4px">Experience</p>
+            <p class="label section-eyebrow">Experience</p>
             <h2 class="h1 section-title">Where I've built</h2>
           </div>
           <span class="label section-index">02 / 05</span>
@@ -97,8 +106,13 @@
 
     <section class="section section-band" id="certifications">
       <div class="section-inner">
-        <p class="label section-eyebrow">Certifications</p>
-        <h2 class="h1 section-title" style="margin-bottom:32px">Yes, all of them</h2>
+        <div class="section-head">
+          <div>
+            <p class="label section-eyebrow">Certifications</p>
+            <h2 class="h1 section-title">Yes, all of them</h2>
+          </div>
+          <span class="label section-index">03 / 05</span>
+        </div>
         <ul class="cert-shelf">
           <li><div class="cert-badge" role="img" aria-label="AWS Certified Solutions Architect – Professional"><span class="cert-code">SAP<br/>C02</span></div></li>
           <li><div class="cert-badge" role="img" aria-label="AWS Certified DevOps Engineer – Professional"><span class="cert-code">DOP<br/>C02</span></div></li>
@@ -122,47 +136,55 @@
       <div class="section-inner">
         <div class="section-head">
           <div>
-            <p class="label section-eyebrow" style="margin-bottom:4px">Projects</p>
+            <p class="label section-eyebrow">Projects</p>
             <h2 class="h1 section-title">What I've shipped</h2>
           </div>
           <span class="label section-index">04 / 05</span>
         </div>
         <div class="project-grid">
           <article class="project-card featured">
-            <div>
+            <div class="project-body">
               <span class="label project-eyebrow">Featured</span>
-              <h3 class="h2 project-title" style="margin-top:4px">project-name</h3>
-              <p class="body project-desc" style="margin-top:8px">A multi-account AWS landing zone in CDK — SSO, guardrails and a cost dashboard, deployable in under an hour.</p>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:12px">
+              <h3 class="h2 project-title">project-name</h3>
+              <p class="body project-desc">A multi-account AWS landing zone in CDK — SSO, guardrails and a cost dashboard, deployable in under an hour.</p>
               <div class="tag-row">
                 <span class="label tag">CDK</span>
                 <span class="label tag">Organizations</span>
                 <span class="label tag">Python</span>
               </div>
+            </div>
+            <footer class="project-footer">
               <div class="project-links">
                 <a href="#">Repo →</a>
                 <a href="#">Case study →</a>
               </div>
-            </div>
+            </footer>
           </article>
           <article class="project-card">
-            <h3 class="h2 project-title">project-name</h3>
-            <p class="body project-desc">A scheduled job that watches spend and posts an anomaly digest before the monthly bill surprises anyone.</p>
-            <div class="tag-row">
-              <span class="label tag">Lambda</span>
-              <span class="label tag">EventBridge</span>
+            <div class="project-body">
+              <h3 class="h2 project-title">project-name</h3>
+              <p class="body project-desc">A scheduled job that watches spend and posts an anomaly digest before the monthly bill surprises anyone.</p>
+              <div class="tag-row">
+                <span class="label tag">Lambda</span>
+                <span class="label tag">EventBridge</span>
+              </div>
             </div>
-            <div class="project-links"><a href="#">Repo →</a></div>
+            <footer class="project-footer">
+              <div class="project-links"><a href="#">Repo →</a></div>
+            </footer>
           </article>
           <article class="project-card">
-            <h3 class="h2 project-title">project-name</h3>
-            <p class="body project-desc">Nightly infrastructure drift diff, posted before anyone finds out by breaking production.</p>
-            <div class="tag-row">
-              <span class="label tag">Terraform</span>
-              <span class="label tag">GitHub Actions</span>
+            <div class="project-body">
+              <h3 class="h2 project-title">project-name</h3>
+              <p class="body project-desc">Nightly infrastructure drift diff, posted before anyone finds out by breaking production.</p>
+              <div class="tag-row">
+                <span class="label tag">Terraform</span>
+                <span class="label tag">GitHub Actions</span>
+              </div>
             </div>
-            <div class="project-links"><a href="#">Repo →</a></div>
+            <footer class="project-footer">
+              <div class="project-links"><a href="#">Repo →</a></div>
+            </footer>
           </article>
         </div>
       </div>
@@ -170,12 +192,15 @@
 
     <section class="section" id="contact">
       <div class="section-inner">
+        <div class="section-head">
+          <p class="label section-eyebrow">Contact</p>
+          <span class="label section-index">05 / 05</span>
+        </div>
         <div class="contact-block">
           <div>
-            <p class="label section-eyebrow">Contact</p>
             <h2 class="h1 contact-heading">Let's talk about your account</h2>
             <p class="body contact-lead">Available for landing-zone builds, cost reviews and migration architecture. I reply within a working day.</p>
-            <p class="body-sm contact-direct" style="margin-top:16px">Or just email me: <a href="#">you@yourdomain.com</a></p>
+            <p class="body-sm contact-direct">Or just email me: <a href="#">you@yourdomain.com</a></p>
           </div>
           <div class="contact-actions">
             <a class="btn btn-primary" href="#">Email me</a>

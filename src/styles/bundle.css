@@ -85,7 +85,24 @@ a { color: inherit; }
 }
 
 .section-title { margin: 0; }
-.section-index { font-family: var(--font-mono); color: var(--ink-muted); }
+
+/* Every section carries an index (`01 / 05` … `05 / 05`), not only the ones
+   with a title: a counter that names a total and then skips numbers invites
+   the reader to count and refuses to let them. See PortfolioPage/README.md.
+
+   In a head with a title, the eyebrow and title are wrapped in a div and the
+   eyebrow sits space-1 above the title. In an eyebrow-only head the eyebrow is
+   a direct child and takes no bottom margin, so the head is one line tall and
+   `.section-head`'s own space-8 does all the spacing. The child combinator is
+   the test, so the order of these two rules matters. */
+.section-head .section-eyebrow { margin-bottom: var(--space-1); }
+.section-head > .section-eyebrow { margin-bottom: 0; }
+
+/* `margin-left: auto` rather than relying on `justify-content: space-between`:
+   `.section-head` wraps, and once a long title takes a full row the index is
+   alone on the next one, where space-between no longer applies and it would
+   sit hard left. Auto margin keeps it flush right on whichever row it lands. */
+.section-index { font-family: var(--font-mono); color: var(--ink-muted); margin-left: auto; }
 
 /* ---- Nav ---- */
 
@@ -96,6 +113,7 @@ a { color: inherit; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap; /* WCAG 1.4.10 reflow — see "Wrapping" below */
   gap: var(--space-4);
   padding: var(--space-3) var(--space-8);
   background: var(--surface-raised);
@@ -119,8 +137,15 @@ a { color: inherit; }
   background: var(--brand);
 }
 
+/* Controls that sit beside the links but aren't section links (the theme
+   toggle) go in `.navbar-end` with the list, not inside it, so they are never
+   announced as a link in the list. */
+.navbar-end { display: flex; align-items: center; gap: var(--space-6); flex-wrap: wrap; min-width: 0; }
+
 .navbar-links {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: var(--space-6);
   list-style: none;
   margin: 0;
@@ -140,6 +165,86 @@ a { color: inherit; }
 .navbar-links a:hover { color: var(--ink); border-bottom-color: var(--border-strong); }
 .navbar-links a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--brand); }
 
+/* Wrapping — WCAG 2.2 AA 1.4.10 (no horizontal scroll at 320px effective
+   width). Five links plus a toggle can't fit one row at 360px; without
+   `flex-wrap` on the bar, `.navbar-end` and `.navbar-links` the bar forced a
+   563px-wide document there. `min-width: 0` is the part that matters: a flex
+   item won't shrink below its content's min-content width by default, so
+   without it the list overflows instead of wrapping. Below 720px the padding
+   and link gap step down to match the step `.section` makes there. */
+@media (max-width: 720px) {
+  .navbar { padding: var(--space-3) var(--space-4); }
+  .navbar-links { gap: var(--space-4); }
+}
+
+/* Anchor targets clear the sticky bar, and glide there.
+
+   `scroll-padding-top` on the scroll container offsets every in-page jump at
+   once (nav links, `#top`, the skip link). The bar is 70px — the 44px target
+   floor, its space-3 padding top and bottom, its 2px rule — and the offset is
+   deliberately one space-3 short of that: clearing the bar exactly put a full
+   space-16 between bar and eyebrow, which read as a gap. The 14px the bar then
+   overlaps is `.section`'s empty top padding, never content; the premise to
+   keep true is that an anchor target has at least space-3 of empty space above
+   its first painted content.
+
+   `scroll-behavior: smooth` only ever runs in answer to a click, never on load
+   (§19). Its duration is the browser's, so it has no place in the motion scale.
+   The reduced-motion block below resets it with `scroll-behavior: auto
+   !important` on `*`, which `html` matches — keep that selector on `*`. */
+:root { --anchor-offset: calc(44px + var(--space-3)); } /* 44px: the WCAG target floor the bar's height is built on */
+html {
+  scroll-padding-top: var(--anchor-offset);
+  scroll-behavior: smooth;
+}
+
+/* Below 720px the bar scrolls away with the page. It wraps as the viewport
+   narrows (70px, then 106, 174 and 234px at 360px) at widths set by the link
+   labels' pixel width, not the token scale, so no single offset tracks it —
+   and a 234px bar would hold a third of a 360x640 screen. Static, every anchor
+   lands flush and the offset goes back to nothing. */
+@media (max-width: 720px) {
+  .navbar { position: static; }
+  html { scroll-padding-top: 0; }
+}
+
+/* ---- Icon button and theme toggle ---- */
+
+/* A glyph-only control, following Iconography: outlined 1.5px-stroke SVG,
+   ink-muted at rest, brand on hover. The glyph is 24px, which is space-6. */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;  /* WCAG 2.5.5 target size — an accessibility floor, not a style choice */
+  min-height: 44px; /* WCAG 2.5.5 target size */
+  padding: var(--space-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard);
+}
+.icon-button:hover { color: var(--brand); border-color: var(--border-strong); }
+.icon-button svg { display: block; width: var(--space-6); height: var(--space-6); }
+
+/* The toggle shows what pressing it will do. Which glyph shows is decided
+   here off the same resolved-theme pair tokens.css uses, so it is right at
+   first paint and with JavaScript off. Light is the default. */
+.theme-toggle [data-theme-icon="sun"] { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle [data-theme-icon="moon"] { display: none; }
+  :root:not([data-theme="light"]) .theme-toggle [data-theme-icon="sun"] { display: block; }
+}
+:root[data-theme="dark"] .theme-toggle [data-theme-icon="moon"] { display: none; }
+:root[data-theme="dark"] .theme-toggle [data-theme-icon="sun"] { display: block; }
+
+@media print {
+  .theme-toggle { display: none; }
+}
+
 /* ---- Hero ---- */
 
 .hero {
@@ -155,6 +260,7 @@ a { color: inherit; }
 .hero-role { color: var(--accent); margin: 0 0 var(--space-4) 0; }
 .hero-bio { color: var(--ink); max-width: 56ch; margin: 0 0 var(--space-6) 0; }
 .hero-links { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.hero-status { margin: 0 0 var(--space-4) 0; }
 
 .console-panel {
   background: var(--surface-raised);
@@ -165,7 +271,14 @@ a { color: inherit; }
   flex-direction: column;
   gap: var(--space-4);
 }
-.console-head { display: flex; align-items: center; justify-content: space-between; }
+/* The head groups monogram and prompt at the panel's left edge: the terminal
+   reading of "who am I" is the prompt next to its answer, and it keeps the
+   panel's left edge where every other column's is. Pinning them to opposite
+   corners left a 56px row holding two small items ~220px apart. The monogram
+   comes first visually (`order: -1`) while the prompt stays first in source. */
+.console-head { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-4); }
+.console-head .console-avatar { order: -1; }
+.console-prompt { color: var(--ink-muted); }
 .console-avatar {
   width: 56px;
   height: 56px;
@@ -182,29 +295,41 @@ a { color: inherit; }
 
 /* ---- Metrics: reusable outside the hero ---- */
 
+/* Read as data, flush-left like the rest of the page. Columns are sized to
+   content (`auto` max) rather than equal `1fr`, so a tile with a longer note
+   takes the width a short tile doesn't need instead of breaking into ragged
+   lines; the 120px floor is written in tokens (2 x space-12 + space-6). The
+   row breathes space-6 under its hairline. Equal heights come from the grid
+   row stretching every tile, so the dividers run the full row height. */
 .metric-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-12) * 2 + var(--space-6)), auto));
   border-top: 1px solid var(--border);
-  padding-top: var(--space-4);
+  padding-top: var(--space-6);
   margin: 0;
 }
 /* NB: the tile class is .metric-tile, not .metric — `metric` is a type style
-   name in tokens.json and compiles to its own .metric class. */
+   name in tokens.json and compiles to its own .metric class.
+   The first tile has no inline-start padding, so its figure sits on the same
+   edge as everything above it. */
 .metric-tile {
-  text-align: center;
-  padding: 0 var(--space-2);
+  text-align: start;
+  padding: 0 var(--space-4);
   border-right: 1px solid var(--border);
 }
-.metric-tile:last-child { border-right: none; }
+.metric-tile:first-child { padding-inline-start: 0; }
+.metric-tile:last-child { border-right: none; padding-inline-end: 0; }
+/* Tabular numerals, so digits sit in fixed cells like a table. */
 .metric-value {
   font-family: var(--font-mono);
   color: var(--ink);
   display: block;
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
-.metric-label { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; }
-.metric-note { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; }
+/* Short mono captions: balance them so no single word sits alone on a line. */
+.metric-label { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; text-wrap: balance; }
+.metric-note { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; text-wrap: balance; }
 
 /* ---- Buttons: every state defined ---- */
 
@@ -238,8 +363,17 @@ a { color: inherit; }
 .btn[aria-disabled="true"], .btn:disabled {
   opacity: var(--opacity-disabled);
   cursor: not-allowed;
-  pointer-events: none;
 }
+.btn:disabled { pointer-events: none; }
+
+/* `aria-disabled` keeps pointer events, which is what lets the `not-allowed`
+   cursor above apply and a `title` tooltip appear at all. It also brings hover
+   and active back, so each is reset to the variant's resting value — a
+   disabled control must not light up as if it were live. Because pointer
+   events reach it, `aria-disabled` goes on a <button>, never an <a href>. */
+.btn[aria-disabled="true"]:active { transform: none; }
+.btn-secondary[aria-disabled="true"]:hover { border-color: var(--border-strong); color: var(--ink); }
+.btn-primary[aria-disabled="true"]:hover { background: var(--brand); }
 
 .btn[aria-busy="true"] { color: transparent; position: relative; pointer-events: none; }
 .btn[aria-busy="true"]::after {
@@ -325,7 +459,7 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-6);
   transition: transform var(--duration-base) var(--ease-standard),
               box-shadow var(--duration-base) var(--ease-standard),
               border-color var(--duration-fast) var(--ease-standard);
@@ -333,18 +467,24 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
 .project-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
 .project-card.is-selected { border-color: var(--brand); }
 
+/* The featured card is one full-width column with the plain cards' anatomy.
+   A two-pane split left the right pane holding only the footer, its upper
+   half empty at every wide width. It reads as featured by its eyebrow and the
+   full-row span. */
 .project-card.featured {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: var(--space-8);
+  grid-template-columns: 1fr;
   align-items: start;
 }
-@media (max-width: 720px) { .project-card.featured { grid-template-columns: 1fr; } }
 
 .project-eyebrow { color: var(--accent); }
 .project-title { margin: 0; }
 .project-desc { margin: 0; color: var(--ink); }
+/* Optional: a generalised sector/period line under the title ("a retail
+   client · 2024"), and a note saying why a card has no link. */
+.project-meta { margin: 0; color: var(--ink-muted); }
+.project-note { margin: 0; margin-top: auto; color: var(--ink-muted); }
 .project-links { display: flex; gap: var(--space-4); margin-top: auto; }
 .project-links a {
   display: inline-flex; align-items: center; min-height: 44px;
@@ -352,6 +492,72 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
   transition: color var(--duration-fast) var(--ease-standard);
 }
 .project-links a:hover { color: var(--brand); text-decoration: underline; }
+
+/* Card anatomy: `.project-body` then `.project-footer`, in that reading order.
+   The body runs eyebrow → title → meta → description → tags, so the tags sit
+   under the sentence they qualify; the footer carries the note and the route
+   it explains, behind a decorative `border` hairline.
+
+   Inside the body, spacing is margins on a gap-less column: eyebrow → title
+   space-1, title → meta space-1, prose space-3, tags space-4. Tags to hairline
+   is the card's own space-6 gap, in every card at every width. */
+.project-body { display: flex; flex-direction: column; }
+.project-card .project-body > .project-title { margin-top: 0; }
+.project-card .project-body > .project-eyebrow + .project-title { margin-top: var(--space-1); }
+.project-card .project-body > .project-meta { margin-top: var(--space-1); }
+.project-card .project-body > .project-desc { margin-top: var(--space-3); }
+.project-card .project-body > .tag-row { margin-top: var(--space-4); }
+
+.project-footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.project-footer .project-note { margin-top: 0; }
+.project-footer .project-links { margin-top: 0; }
+
+/* Plain cards: each tile spans two rows of `.project-grid` and takes them as a
+   subgrid, so siblings in a row share one body track and one footer track —
+   their hairlines sit at the same height whatever their copy length, and the
+   bottom-aligned footers put the routes on one baseline. Without subgrid the
+   flex column above still pushes the footer down: routes aligned, hairlines
+   not, nothing broken. */
+@supports (grid-template-rows: subgrid) {
+  .project-card:not(.featured) {
+    grid-row: span 2;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+  /* In a grid area `margin-top: auto` bottom-aligns the item, so a footer
+     shorter than its track would sink below its sibling's hairline. Stretch
+     it to the track; its own `justify-content: flex-end` keeps the route down. */
+  .project-card:not(.featured) .project-footer { margin-top: 0; align-self: stretch; }
+}
+
+/* Featured card: the description is held to `measure-prose`, since at the
+   full row it would otherwise run past 100 characters a line. The footer
+   becomes a row under the same hairline — note left, route right — and stacks
+   note-over-route at 720px and below, where the row can't hold both. */
+.project-card.featured .project-body > .project-desc { max-width: var(--measure-prose); }
+.project-card.featured .project-footer {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-6);
+  margin-top: 0;
+}
+.project-card.featured .project-footer .project-links { flex: none; margin-left: auto; }
+@media (max-width: 720px) {
+  .project-card.featured .project-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .project-card.featured .project-footer .project-links { margin-left: 0; }
+}
 
 /* ---- Status ---- */
 
@@ -496,7 +702,7 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
 .contact-heading { margin: 0 0 var(--space-2) 0; }
 .contact-lead { margin: 0; color: var(--ink-muted); max-width: 44ch; }
 .contact-actions { display: flex; flex-direction: column; gap: var(--space-3); }
-.contact-direct { color: var(--ink-muted); }
+.contact-direct { color: var(--ink-muted); margin-top: var(--space-4); }
 .contact-direct a { color: var(--brand); }
 
 /* ---- Footer ---- */
@@ -509,6 +715,16 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+/* The footer's content sits in the same centred `container` column as every
+   section above it: the inline padding is whatever centres a container-wide
+   column, never less than the section's own gutter (space-8, space-4 at 720px
+   and below, matching `.section`). The markup needs no `.section-inner`. */
+.footer {
+  padding-inline: max(var(--space-8), calc((100% - var(--container)) / 2));
+}
+@media (max-width: 720px) {
+  .footer { padding-inline: var(--space-4); }
 }
 .footer a { color: var(--ink-muted); text-decoration: none; }
 .footer a:hover { color: var(--brand); text-decoration: underline; }
@@ -548,19 +764,24 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
 
    Everything above this line is a verbatim copy of
    design-system/components/bundle.css. Everything below exists only because a
-   real page needs three things the preview frame didn't:
+   real page needs it and the preview frame didn't, or because it is a choice
+   this site made rather than a rule for any page built on the system:
 
    1. A document shell. The design system styles `.ds-canvas`, a wrapper the
       preview frame supplies; here <body> carries that class, so html needs the
       page colour behind it and body needs its default margin removed.
-   2. A theme toggle. CLAUDE.md requires one; the design system has no
-      component for it. Styled from tokens only, following §16 Iconography:
-      outlined glyph, 1.5px stroke, ink-muted at rest, brand on hover.
-   3. A navbar prompt that types a command. Explained in full at its own rule
-      further down, along with why it is a departure from §19 Motion.
+   2. A navbar prompt that types a command, and the pause button it requires.
+      Explained in full at its own rule further down, along with why it is a
+      departure from §19 Motion.
+   3. The certification shelf (tier rows and counts, badge artwork, the Golden
+      Jacket beside the shelf), redaction, and the unavailable project route.
 
-   If any of these ever earns a place in the design system, move it there and
-   delete it here.
+   Theme toggle, navbar wrapping, anchor offset + smooth scroll, the section
+   index rules, the footer column, the aria-disabled button fix, the preview
+   inline-style translations, project card anatomy and the hero console
+   alignment used to live here too. They were general fixes, so they moved into the design system and
+   are no longer defined below. If anything else here earns a place there, move
+   it and delete it here — never define a rule in both places.
    ========================================================================== */
 
 html {
@@ -571,122 +792,11 @@ body {
   margin: 0;
 }
 
-/* Two site-added icon buttons: the theme toggle and the typing pause. The
-   design system has no icon-button component, so §16 Iconography is followed
-   here once and both buttons share it. */
-.theme-toggle,
-.prompt-pause {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;  /* WCAG 2.5.5 target size — an accessibility floor, not a style choice */
-  min-height: 44px; /* WCAG 2.5.5 target size */
-  padding: var(--space-2);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  color: var(--ink-muted);
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-standard),
-              border-color var(--duration-fast) var(--ease-standard);
-}
-.theme-toggle:hover,
-.prompt-pause:hover { color: var(--brand); border-color: var(--border-strong); }
-/* §16 sizes a standalone glyph at 24px, which is space-6 on the scale — the
-   token is used rather than a literal so the value stays in one place. */
-.theme-toggle svg,
-.prompt-pause svg { display: block; width: var(--space-6); height: var(--space-6); }
-
-/* Which glyph shows is decided here, not in JS, off the same resolved-theme
-   pair tokens.css uses — so the button is correct at first paint and with
-   JavaScript disabled. Light is the default, so the moon ("switch to dark")
-   shows unless the resolved theme is dark. */
-.theme-toggle [data-theme-icon="sun"] { display: none; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-toggle [data-theme-icon="moon"] { display: none; }
-  :root:not([data-theme="light"]) .theme-toggle [data-theme-icon="sun"] { display: block; }
-}
-:root[data-theme="dark"] .theme-toggle [data-theme-icon="moon"] { display: none; }
-:root[data-theme="dark"] .theme-toggle [data-theme-icon="sun"] { display: block; }
-
-/* The controls sit beside the nav links, not inside the list — neither is a
-   section link and neither should be announced as one. */
-.navbar-end { display: flex; align-items: center; gap: var(--space-6); }
-
+/* The typing pause is the design system's `.icon-button` (markup:
+   class="icon-button prompt-pause"), so it shares the theme toggle's look
+   without restating it. Only its print rule is its own. */
 @media print {
-  .theme-toggle,
   .prompt-pause { display: none; }
-}
-
-/* The component previews carry a handful of one-off inline styles
-   (style="margin:0 0 16px 0", style="margin-top:8px", and so on). Inline
-   pixel values can't ship — CLAUDE.md hard rule 2 — so each one is translated
-   here into the token it was already using. These add no new design values;
-   they name the ones the previews spelled out by hand.
-
-   preview.html                                    -> class below
-   .status        margin:0 0 16px 0                -> .hero-status      (space-4)
-   $ whoami span  color:var(--ink-muted)           -> .console-prompt
-   section-head   .section-eyebrow margin-bottom:4px -> scoped rule     (space-1)
-   featured card  .project-title margin-top:4px     -> scoped rule      (space-1)
-   featured card  .project-desc  margin-top:8px     -> scoped rule      (space-2)
-   contact        .contact-direct margin-top:16px   -> scoped rule      (space-4) */
-
-.hero-status { margin: 0 0 var(--space-4) 0; }
-
-.console-prompt { color: var(--ink-muted); }
-
-.section-head .section-eyebrow { margin-bottom: var(--space-1); }
-
-/* An eyebrow-only head — About and Contact, whose big heading belongs to the
-   hero and the contact card rather than to the head row. The 4px above pushes
-   the eyebrow off its own baseline when there is no title under it to close
-   the gap, so a head that is only an eyebrow is exactly one line tall and
-   `.section-head`'s own space-8 does all the spacing. The child combinator is
-   the test: the three heads that do carry a title wrap it and the eyebrow in a
-   div, so their eyebrow is a grandchild and keeps the 4px. */
-.section-head > .section-eyebrow { margin-bottom: 0; }
-
-/* `.section-head` is `flex-wrap: wrap`, and `justify-content` stops applying
-   per-row once a row holds a single item: where the head's title is long
-   enough to take the full width — Certifications at 390px is the one that
-   does — the index dropped to a second row and sat hard left, 304px from the
-   edge it sits on in every other section. `margin-left: auto` right-aligns it
-   on whichever row it lands, and changes nothing while the head is one row,
-   where space-between had already put it there. */
-.section-index { margin-left: auto; }
-
-.project-card.featured .project-title { margin-top: var(--space-1); }
-.project-card.featured .project-desc { margin-top: var(--space-2); }
-
-.contact-block .contact-direct { margin-top: var(--space-4); }
-
-/* Reflow fix — WCAG 2.2 AA 1.4.10, and doc/brand-system.md §14 ("test at
-   360px") and §20 ("usable at 320px effective width without horizontal
-   scrolling").
-
-   The design system's `.navbar` and `.navbar-links` are flex rows with no
-   `flex-wrap`, so with the five section links §21 specifies plus the theme
-   toggle, the bar can't fit a 360px viewport: it forces the whole document
-   wider and every section below it scrolls sideways. Allowing the bar to wrap
-   fixes it for the page as a whole, and tightening the link gap to `space-4`
-   below 720px matches the step-down `.section` padding already makes at that
-   breakpoint.
-
-   This belongs upstream in design-system/components/bundle.css. It lives here
-   because that file is a source of truth, not ours to edit. */
-
-.navbar { flex-wrap: wrap; }
-
-/* min-width:0 is the part that actually matters: a flex item won't shrink below
-   its content's min-content width by default, so without it the link list keeps
-   the bar wide and simply overflows instead of wrapping. */
-.navbar-end { flex-wrap: wrap; min-width: 0; }
-.navbar-links { flex-wrap: wrap; min-width: 0; }
-
-@media (max-width: 720px) {
-  .navbar { padding: var(--space-3) var(--space-4); }
-  .navbar-links { gap: var(--space-4); }
 }
 
 /* Prompt typing — the command the navbar mark types after the `$`.
@@ -717,8 +827,8 @@ body {
    Motion. This is a departure from brand-system §19 ("nothing animates on
    load"), decided rather than overlooked — see CLAUDE.md. It cycles, so it is
    auto-updating content running past five seconds, and WCAG 2.2.2 requires a
-   mechanism to stop it: that is `.prompt-pause`, styled with the theme toggle
-   further up. The loop and the button ship together or neither ships. */
+   mechanism to stop it: that is `.prompt-pause`, the design system's `.icon-button`
+   (NavBar/README.md). The loop and the button ship together or neither ships. */
 
 .navbar-mark { flex: 1 1 auto; min-width: 0; }
 
@@ -772,7 +882,7 @@ body {
    780px is not chosen for the command, which would survive much narrower; it
    is set by the button's 44px plus its gap, which at some width pushes the
    five links onto a second row — and a second row makes the bar 106px where
-   the anchor offset above assumes 70px. Measured with the button at the head
+   the design system's anchor offset assumes 70px. Measured with the button at the head
    of the bar, the links hold one row down to 773px. The cut is at 780 rather
    than 773 for two reasons: it is the breakpoint the design system already
    collapses the hero at, so it is not a new number, and the step itself is
@@ -1011,24 +1121,6 @@ body {
   .cert-jacket-block .cert-caption { text-wrap: balance; }
 }
 
-/* An action whose destination doesn't exist yet.
-
-   The design system already styles `.btn[aria-disabled="true"]` — 0.45 opacity,
-   `cursor: not-allowed`, `pointer-events: none`. The last of those suppresses
-   hover, which means no tooltip can ever appear and, less obviously, that the
-   `not-allowed` cursor on the line above it can never apply either. Restoring
-   pointer events is what makes the system's own cursor rule do what it says.
-
-   Restoring them also brings back `.btn-secondary:hover`, which would light the
-   border and text up in `brand` — a disabled control that looks interactive on
-   hover. So each variant's hover and active states are reset here to the
-   resting value the design system already defines for it. No new values. */
-
-.btn[aria-disabled="true"] { pointer-events: auto; }
-.btn[aria-disabled="true"]:active { transform: none; }
-.btn-secondary[aria-disabled="true"]:hover { border-color: var(--border-strong); color: var(--ink); }
-.btn-primary[aria-disabled="true"]:hover { background: var(--brand); }
-
 /* Certification badge artwork, layered over the drawn hexagon.
 
    The art sits on top of the existing `.cert-badge` rather than replacing it,
@@ -1057,98 +1149,6 @@ body {
 
 .cert-link:hover .cert-art,
 .cert-link:focus-visible .cert-art { opacity: 0; }
-
-/* Anchor targets clear the sticky bar.
-
-   `.navbar` is `position: sticky; top: 0`, so a nav-link jump scrolls the
-   section flush with the viewport top and the bar then sits on top of it,
-   covering the eyebrow and the top of the heading. `.section`'s own
-   `space-16` top padding isn't the answer: it's 64px against a ~70px bar, so
-   the overlap survives it, and at the 720px breakpoint the padding steps down
-   to `space-12` and the bite gets bigger.
-
-   `scroll-padding-top` on the scroll container fixes every in-page target at
-   once — the five nav links, the `#top` mark and the skip link — rather than a
-   `scroll-margin-top` repeated on each. It offsets only where the scroll
-   lands, so nothing about the page's layout or spacing changes; the section's
-   existing padding stays the breathing room between bar and heading.
-
-   The bar itself is 70px: the 44px target floor its links and toggle both
-   carry, its `space-3` padding top and bottom, and the 2px brand rule beneath
-   it. The offset is deliberately one `space-3` short of that — 44px plus a
-   single step — because clearing the bar exactly puts the eyebrow a full
-   `space-16` below it, and against a heading that already has that much air
-   the result reads as a gap rather than as the top of a section.
-
-   Landing 14px high is safe, and only because of what sits in those 14px:
-   `.section`'s `space-16` top padding is empty, so the bar overlaps padding,
-   never content. Measured clearance from bar to eyebrow is 50px. The thing to
-   keep true is the premise — an anchor target has at least `space-3` of empty
-   space above its first painted content. Point an anchor at content directly,
-   or at a section without that padding, and the top 14px of it goes under the
-   bar. The name says offset, not bar height, for that reason. */
-
-/* And they glide there rather than teleporting.
-
-   The same set of jumps — the five nav links, the `#top` mark, the skip link —
-   all move the reader inside one document. Arriving instantly says nothing
-   about which way the page went or how far, so the reader has to read the
-   heading to work out where they landed; animating the jump carries that for
-   them, for no shipped bytes and no script. It belongs in this rule rather than
-   its own: `scroll-padding-top` says where an in-page jump lands and
-   `scroll-behavior` says how it gets there, and neither reads correctly
-   without the other beside it.
-
-   The duration is the browser's, and distance-dependent. That is why it doesn't
-   come from the motion scale and can't: `--duration-fast` and `--duration-base`
-   cover transitions of colour, border, transform and shadow, not a viewport
-   scroll. `smooth` is a keyword, so there is no value here to take from the
-   scale and none invented.
-
-   brand-system.md §19 ("nothing animates on load") isn't crossed. This only
-   ever runs in answer to a click — the same category as the card's 2px hover
-   lift — and never on load.
-
-   **Reduced motion is honoured by the global block above, not here.** That
-   block sets `scroll-behavior: auto !important` on `*, *::before, *::after`,
-   and `html` matches `*`, so a reader who asks for no motion gets the instant
-   jump back with no second media query at this rule. Keep that declaration on
-   the `*` selector: narrow it to the classes it looks like it's for and this
-   line silently becomes a vestibular hazard with nothing marking it.
-
-   The skip link glides too, which is a call rather than an oversight: `#main`
-   starts immediately under the bar, so from the top of the page the distance is
-   ~14px and the animation is imperceptible — and being a property of the scroll
-   container, it cannot be excluded for one link without JavaScript, which that
-   14px does not justify. */
-
-:root { --anchor-offset: calc(44px + var(--space-3)); }
-html {
-  scroll-padding-top: var(--anchor-offset);
-  scroll-behavior: smooth;
-}
-
-/* Below the breakpoint the bar stops being sticky, so there's nothing to clear.
-
-   The offset above is one number and the bar is not: the navbar wraps (see the
-   wrapping fix above) and measurement puts it at 70px down to 620px, 106px at
-   500–600px, 174px at 390px and 234px at 360px, as the link list breaks to two
-   rows and the toggle drops to a third. No single `scroll-padding-top` tracks
-   that, and the widths where it steps are set by the pixel width of five link
-   labels — not by anything in the token scale — so they can't be written as
-   breakpoints that survive a label being renamed.
-
-   A 234px bar is also a third of a 360x640 phone screen held permanently, which
-   is a poor trade for a five-link bar on a page this short. So below the design
-   system's own 720px breakpoint the bar scrolls away with the page: every
-   anchor then lands flush at the viewport top with the section's `space-12`
-   padding above its heading, and the offset goes back to nothing. Sticky
-   survives at every width where it costs one 70px row. */
-
-@media (max-width: 720px) {
-  .navbar { position: static; }
-  html { scroll-padding-top: 0; }
-}
 
 /* Redaction — a client name this page can't print.
 
@@ -1195,26 +1195,6 @@ html {
   .redacted { forced-color-adjust: none; background: CanvasText; }
 }
 
-/* Projects: the client-work additions ---------------------------------------
-
-   `.project-meta` is the generalised sector/period line under a title
-   (brand-system.md §7 — "a retail client", "a regulated financial services
-   client"). In the plain card the card's own space-3 gap spaces it; the
-   featured card is a grid whose inner column stacks on margins instead, so it
-   takes the same space-1 the title does there.
-
-   `.project-note` says why a client card has no repo. It takes `margin-top:
-   auto` so it, and not `.project-links`, absorbs the card's free space: the
-   note and the route it explains then sit together at the foot of the tile
-   instead of the note floating under the tags with the links stranded below
-   it. `.project-links` keeps its own auto from the design system and simply
-   finds nothing left to take. */
-
-.project-meta { margin: 0; color: var(--ink-muted); }
-.project-card.featured .project-meta { margin-top: var(--space-1); }
-
-.project-note { margin: 0; margin-top: auto; color: var(--ink-muted); }
-
 /* An unavailable route — the email channel is still a placeholder — renders as
    text, not an anchor, so it needs the row's own sizing without its colour
    change or its hover. Matches what Button does with an unavailable action. */
@@ -1229,147 +1209,3 @@ html {
      to expose — the name was never in the document. */
   .redacted { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
-
-/* Footer: align to the section column ---------------------------------------
-
-   The design system's `.footer` pads by space-8 at every width, so on a wide
-   viewport its content runs to the viewport edges while every section above
-   sits in the centred `container` column. This widens the inline padding to
-   whatever centres a `container`-wide column — the same left/right edge as
-   `.section` + `.section-inner` — and never less than the section's own
-   gutter (space-8, or space-4 at 720px and below, matching `.section`).
-   Markup stays identical to the design-system reference. */
-.footer {
-  padding-inline: max(var(--space-8), calc((100% - var(--container)) / 2));
-}
-@media (max-width: 720px) {
-  .footer { padding-inline: var(--space-4); }
-}
-
-/* Projects: card anatomy -----------------------------------------------------
-
-   Both card variants are `.project-body` then `.project-footer`, in that
-   reading order. The body runs eyebrow → title → meta → description → tags, so
-   the tags sit under the sentence they qualify instead of in a separate pane;
-   the footer carries the client note and the route it explains.
-
-   Plain card: each tile spans two rows of `.project-grid` and takes them as a
-   subgrid, so siblings in a row share one body track and one footer track.
-   Their `border` hairlines (decorative, so not `border-strong`) then sit at
-   the same height whatever their copy length, and the footer bottom-aligns
-   its contents so the routes share a baseline too. Tags to hairline is
-   space-6 in every card at every width (the featured card's one column takes
-   space-6 as its gap in place of the design system's space-8). Without the subgrid the routes
-   line up but the hairlines don't, because one footer carries a note and the
-   other doesn't. A browser without subgrid falls back to the flex column
-   above with the footer pushed down by `margin-top: auto` — routes aligned,
-   hairlines not, nothing broken.
-
-   Featured card: one full-width column with the plain cards' anatomy, not
-   the preview's two-pane split. Split as body | footer, the right pane held
-   only the note and route, bottom-aligned behind a vertical hairline, so its
-   upper half sat empty at every wide width; an empty pane is worse than one
-   column. It reads as featured by the eyebrow and the full-row span. The
-   title stays `h2`: the next step, `h1`, is the section title's size, and a
-   card title the size of "Projects" above it would flatten the hierarchy. The
-   description is held to `measure-prose`, because at the full row it would
-   otherwise run past 100 characters a line. The footer becomes a row across
-   the tile under the same top hairline as the plain cards — note left, route
-   right, centred on each other — and stacks note-over-route at 720px and
-   below, where the row is too narrow to hold both.
-
-   Inside the body, spacing is margins on a gap-less column, reproducing the
-   preview's rhythm: eyebrow → title space-1, title → meta space-1, prose
-   space-3, tags space-4. These override the featured-only margins further up
-   and the note's `margin-top: auto`, which the footer now does instead. */
-
-.project-body { display: flex; flex-direction: column; }
-.project-card .project-body > .project-title { margin-top: 0; }
-.project-card .project-body > .project-eyebrow + .project-title { margin-top: var(--space-1); }
-.project-card .project-body > .project-meta { margin-top: var(--space-1); }
-.project-card .project-body > .project-desc { margin-top: var(--space-3); }
-.project-card .project-body > .tag-row { margin-top: var(--space-4); }
-
-.project-footer {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--space-1);
-  margin-top: auto;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
-}
-.project-footer .project-note { margin-top: 0; }
-.project-footer .project-links { margin-top: 0; }
-
-.project-card:not(.featured) { gap: var(--space-6); }
-@supports (grid-template-rows: subgrid) {
-  .project-card:not(.featured) {
-    grid-row: span 2;
-    display: grid;
-    grid-template-rows: subgrid;
-  }
-  /* In a grid area `margin-top: auto` bottom-aligns the item, so a footer
-     shorter than its track would sink below its sibling's hairline. Stretch
-     it to the track instead; its own `justify-content: flex-end` keeps the
-     route at the bottom. */
-  .project-card:not(.featured) .project-footer { margin-top: 0; align-self: stretch; }
-}
-
-.project-card.featured {
-  grid-template-columns: 1fr;
-  gap: var(--space-6);
-}
-.project-card.featured .project-body > .project-desc { max-width: var(--measure-prose); }
-.project-card.featured .project-footer {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: var(--space-6);
-  margin-top: 0;
-}
-.project-card.featured .project-footer .project-links { flex: none; margin-left: auto; }
-@media (max-width: 720px) {
-  .project-card.featured .project-footer {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .project-card.featured .project-footer .project-links { margin-left: 0; }
-}
-
-/* ---- Hero console panel: read as data, aligned to the page ----
-   The design system centres every metric tile, gives the row equal 1fr
-   columns, and pins the `$ whoami` prompt and the monogram to opposite
-   corners. On this page that read wrongly three ways: the only centred text on
-   a page that is otherwise flush-left; a long note squeezed into half of a
-   ~337px panel and broken into three ragged centred lines (measured at 1440:
-   152px track, 3 lines) while the short tile beside it sat half empty; and a
-   56px head row holding a 61px prompt and a monogram 220px apart.
-
-   - Head: monogram first, prompt beside it, grouped at the left edge — the
-     terminal reading of "who am I" is the prompt next to the answer, and it
-     puts the panel's left edge where every other column's is.
-   - Tiles: flush-left, first tile with no inline-start padding, so figures sit
-     on the same edge as the monogram above them. Columns are sized to content
-     (`auto` max) instead of `1fr`, so the tile with the longer note takes the
-     width the short tile does not need. The floor is unchanged: the design
-     system's 120px, written in tokens the way `.cert-badge-jacket` does.
-   - Figures in tabular numerals, so digits sit in fixed cells like a table.
-   - Label and note use `text-wrap: balance`: short mono captions where a
-     single orphan word on the last line is the failure being fixed.
-   - The row breathes `space-6` under its hairline instead of `space-4`, which
-     was the cramped half; equal heights come from the grid row stretching
-     every tile, and the hairline dividers run the full row height. */
-.console-head { justify-content: flex-start; gap: var(--space-4); }
-.console-head .console-avatar { order: -1; }
-
-.metric-row {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-12) * 2 + var(--space-6)), auto));
-  padding-top: var(--space-6);
-}
-.metric-tile { text-align: start; padding: 0 var(--space-4); }
-.metric-tile:first-child { padding-inline-start: 0; }
-.metric-tile:last-child { padding-inline-end: 0; }
-.metric-value { font-variant-numeric: tabular-nums; }
-.metric-label,
-.metric-note { text-wrap: balance; }
