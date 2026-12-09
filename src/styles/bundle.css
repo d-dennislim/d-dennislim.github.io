@@ -1193,3 +1193,19 @@ html {
      to expose — the name was never in the document. */
   .redacted { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* Footer: align to the section column ---------------------------------------
+
+   The design system's `.footer` pads by space-8 at every width, so on a wide
+   viewport its content runs to the viewport edges while every section above
+   sits in the centred `container` column. This widens the inline padding to
+   whatever centres a `container`-wide column — the same left/right edge as
+   `.section` + `.section-inner` — and never less than the section's own
+   gutter (space-8, or space-4 at 720px and below, matching `.section`).
+   Markup stays identical to the design-system reference. */
+.footer {
+  padding-inline: max(var(--space-8), calc((100% - var(--container)) / 2));
+}
+@media (max-width: 720px) {
+  .footer { padding-inline: var(--space-4); }
+}
