@@ -1,41 +1,51 @@
-<!-- @dsCard group="Projects" height=340 width=720 -->
-<div class="ds-canvas" style="padding:24px">
+<!-- @dsCard group="Projects" height=560 width=720 -->
+<div class="ds-canvas" style="padding:var(--space-6)">
   <div class="project-grid">
     <article class="project-card featured">
-      <div>
+      <div class="project-body">
         <span class="label project-eyebrow">Featured</span>
-        <h2 class="h2 project-title" style="margin-top:4px">cdk-landing-zone</h2>
-        <p class="body project-desc" style="margin-top:8px">A multi-account AWS landing zone in CDK — SSO, guardrails and a cost dashboard, deployable in under an hour.</p>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:12px">
+        <h2 class="h2 project-title">cdk-landing-zone</h2>
+        <p class="body project-desc">A multi-account AWS landing zone in CDK — SSO, guardrails and a cost dashboard, deployable in under an hour.</p>
         <div class="tag-row">
           <span class="label tag">CDK</span>
           <span class="label tag">Organizations</span>
           <span class="label tag">Python</span>
         </div>
+      </div>
+      <footer class="project-footer">
         <div class="project-links">
           <a href="#">Repo →</a>
           <a href="#">Write-up →</a>
         </div>
-      </div>
+      </footer>
     </article>
     <article class="project-card">
-      <h2 class="h2 project-title">spend-watch</h2>
-      <p class="body project-desc">A Lambda that watches Cost Explorer daily and posts an anomaly digest to Slack.</p>
-      <div class="tag-row">
-        <span class="label tag">Lambda</span>
-        <span class="label tag">EventBridge</span>
+      <div class="project-body">
+        <h2 class="h2 project-title">spend-watch</h2>
+        <p class="body project-desc">A Lambda that watches Cost Explorer daily and posts an anomaly digest to Slack.</p>
+        <div class="tag-row">
+          <span class="label tag">Lambda</span>
+          <span class="label tag">EventBridge</span>
+        </div>
       </div>
-      <div class="project-links"><a href="#">Repo →</a></div>
+      <footer class="project-footer">
+        <div class="project-links"><a href="#">Repo →</a></div>
+      </footer>
     </article>
     <article class="project-card">
-      <h2 class="h2 project-title">tf-drift-bot</h2>
-      <p class="body project-desc">Nightly Terraform plan diff, posted before anyone finds out by breaking prod.</p>
-      <div class="tag-row">
-        <span class="label tag">Terraform</span>
-        <span class="label tag">GitHub Actions</span>
+      <div class="project-body">
+        <h2 class="h2 project-title">client-project</h2>
+        <p class="label project-meta">A sector client · Year</p>
+        <p class="body project-desc">One sentence on what it does and who for, with the client generalised.</p>
+        <div class="tag-row">
+          <span class="label tag">Terraform</span>
+          <span class="label tag">GitHub Actions</span>
+        </div>
       </div>
-      <div class="project-links"><a href="#">Repo →</a></div>
+      <footer class="project-footer">
+        <p class="body-sm project-note">Client work: details generalised, no public repo.</p>
+        <div class="project-links"><a href="#">Ask me →</a></div>
+      </footer>
     </article>
   </div>
 </div>

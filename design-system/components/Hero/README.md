@@ -11,3 +11,5 @@ Do:
 Don't:
 - Don't stretch the bio past 3 sentences.
 - Don't turn the console panel into a second bio — labels and numbers only, no prose inside it.
+
+Console panel alignment: the head groups the monogram and the `$ whoami` prompt (`.console-prompt`) at the panel's left edge, monogram first, rather than pinning them to opposite corners — the prompt reads next to its answer, and the panel's left edge lines up with every other column's. The figures below follow MetricRow: flush-left, not centred. The status line takes `.hero-status` for its `space-4` bottom margin, so the markup needs no inline style.

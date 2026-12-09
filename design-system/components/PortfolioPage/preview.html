@@ -31,7 +31,7 @@
             <h1 class="display hero-name">Your Name</h1>
             <p class="body hero-role">AWS Solutions Architect &amp; Cloud Engineer</p>
             <p class="body hero-bio">I design and build AWS infrastructure with CDK, focusing on cost-aware, secure-by-default architectures. Recently: migrating monoliths to containers and cutting cloud spend through right-sizing and Spot.</p>
-            <p class="status status-success" style="margin:0 0 16px 0"><span class="status-dot"></span><span class="body-sm">Open to new engagements</span></p>
+            <p class="status status-success hero-status"><span class="status-dot"></span><span class="body-sm">Open to new engagements</span></p>
             <div class="hero-links">
               <a class="btn btn-primary" href="#contact">Email me</a>
               <a class="btn btn-secondary" href="#">GitHub</a>
@@ -40,7 +40,7 @@
           </div>
           <div class="console-panel">
             <div class="console-head">
-              <span class="label" style="color:var(--ink-muted)">$ whoami</span>
+              <span class="label console-prompt">$ whoami</span>
               <div class="console-avatar">YN</div>
             </div>
             <div class="metric-row">
@@ -143,40 +143,48 @@
         </div>
         <div class="project-grid">
           <article class="project-card featured">
-            <div>
+            <div class="project-body">
               <span class="label project-eyebrow">Featured</span>
-              <h3 class="h2 project-title" style="margin-top:4px">project-name</h3>
-              <p class="body project-desc" style="margin-top:8px">A multi-account AWS landing zone in CDK — SSO, guardrails and a cost dashboard, deployable in under an hour.</p>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:12px">
+              <h3 class="h2 project-title">project-name</h3>
+              <p class="body project-desc">A multi-account AWS landing zone in CDK — SSO, guardrails and a cost dashboard, deployable in under an hour.</p>
               <div class="tag-row">
                 <span class="label tag">CDK</span>
                 <span class="label tag">Organizations</span>
                 <span class="label tag">Python</span>
               </div>
+            </div>
+            <footer class="project-footer">
               <div class="project-links">
                 <a href="#">Repo →</a>
                 <a href="#">Case study →</a>
               </div>
-            </div>
+            </footer>
           </article>
           <article class="project-card">
-            <h3 class="h2 project-title">project-name</h3>
-            <p class="body project-desc">A scheduled job that watches spend and posts an anomaly digest before the monthly bill surprises anyone.</p>
-            <div class="tag-row">
-              <span class="label tag">Lambda</span>
-              <span class="label tag">EventBridge</span>
+            <div class="project-body">
+              <h3 class="h2 project-title">project-name</h3>
+              <p class="body project-desc">A scheduled job that watches spend and posts an anomaly digest before the monthly bill surprises anyone.</p>
+              <div class="tag-row">
+                <span class="label tag">Lambda</span>
+                <span class="label tag">EventBridge</span>
+              </div>
             </div>
-            <div class="project-links"><a href="#">Repo →</a></div>
+            <footer class="project-footer">
+              <div class="project-links"><a href="#">Repo →</a></div>
+            </footer>
           </article>
           <article class="project-card">
-            <h3 class="h2 project-title">project-name</h3>
-            <p class="body project-desc">Nightly infrastructure drift diff, posted before anyone finds out by breaking production.</p>
-            <div class="tag-row">
-              <span class="label tag">Terraform</span>
-              <span class="label tag">GitHub Actions</span>
+            <div class="project-body">
+              <h3 class="h2 project-title">project-name</h3>
+              <p class="body project-desc">Nightly infrastructure drift diff, posted before anyone finds out by breaking production.</p>
+              <div class="tag-row">
+                <span class="label tag">Terraform</span>
+                <span class="label tag">GitHub Actions</span>
+              </div>
             </div>
-            <div class="project-links"><a href="#">Repo →</a></div>
+            <footer class="project-footer">
+              <div class="project-links"><a href="#">Repo →</a></div>
+            </footer>
           </article>
         </div>
       </div>

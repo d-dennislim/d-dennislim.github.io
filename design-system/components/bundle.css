@@ -260,6 +260,7 @@ html {
 .hero-role { color: var(--accent); margin: 0 0 var(--space-4) 0; }
 .hero-bio { color: var(--ink); max-width: 56ch; margin: 0 0 var(--space-6) 0; }
 .hero-links { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.hero-status { margin: 0 0 var(--space-4) 0; }
 
 .console-panel {
   background: var(--surface-raised);
@@ -270,7 +271,14 @@ html {
   flex-direction: column;
   gap: var(--space-4);
 }
-.console-head { display: flex; align-items: center; justify-content: space-between; }
+/* The head groups monogram and prompt at the panel's left edge: the terminal
+   reading of "who am I" is the prompt next to its answer, and it keeps the
+   panel's left edge where every other column's is. Pinning them to opposite
+   corners left a 56px row holding two small items ~220px apart. The monogram
+   comes first visually (`order: -1`) while the prompt stays first in source. */
+.console-head { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-4); }
+.console-head .console-avatar { order: -1; }
+.console-prompt { color: var(--ink-muted); }
 .console-avatar {
   width: 56px;
   height: 56px;
@@ -287,29 +295,41 @@ html {
 
 /* ---- Metrics: reusable outside the hero ---- */
 
+/* Read as data, flush-left like the rest of the page. Columns are sized to
+   content (`auto` max) rather than equal `1fr`, so a tile with a longer note
+   takes the width a short tile doesn't need instead of breaking into ragged
+   lines; the 120px floor is written in tokens (2 x space-12 + space-6). The
+   row breathes space-6 under its hairline. Equal heights come from the grid
+   row stretching every tile, so the dividers run the full row height. */
 .metric-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-12) * 2 + var(--space-6)), auto));
   border-top: 1px solid var(--border);
-  padding-top: var(--space-4);
+  padding-top: var(--space-6);
   margin: 0;
 }
 /* NB: the tile class is .metric-tile, not .metric — `metric` is a type style
-   name in tokens.json and compiles to its own .metric class. */
+   name in tokens.json and compiles to its own .metric class.
+   The first tile has no inline-start padding, so its figure sits on the same
+   edge as everything above it. */
 .metric-tile {
-  text-align: center;
-  padding: 0 var(--space-2);
+  text-align: start;
+  padding: 0 var(--space-4);
   border-right: 1px solid var(--border);
 }
-.metric-tile:last-child { border-right: none; }
+.metric-tile:first-child { padding-inline-start: 0; }
+.metric-tile:last-child { border-right: none; padding-inline-end: 0; }
+/* Tabular numerals, so digits sit in fixed cells like a table. */
 .metric-value {
   font-family: var(--font-mono);
   color: var(--ink);
   display: block;
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
-.metric-label { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; }
-.metric-note { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; }
+/* Short mono captions: balance them so no single word sits alone on a line. */
+.metric-label { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; text-wrap: balance; }
+.metric-note { color: var(--ink-muted); display: block; margin: var(--space-1) 0 0 0; text-wrap: balance; }
 
 /* ---- Buttons: every state defined ---- */
 
@@ -439,7 +459,7 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-6);
   transition: transform var(--duration-base) var(--ease-standard),
               box-shadow var(--duration-base) var(--ease-standard),
               border-color var(--duration-fast) var(--ease-standard);
@@ -447,18 +467,24 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
 .project-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
 .project-card.is-selected { border-color: var(--brand); }
 
+/* The featured card is one full-width column with the plain cards' anatomy.
+   A two-pane split left the right pane holding only the footer, its upper
+   half empty at every wide width. It reads as featured by its eyebrow and the
+   full-row span. */
 .project-card.featured {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: var(--space-8);
+  grid-template-columns: 1fr;
   align-items: start;
 }
-@media (max-width: 720px) { .project-card.featured { grid-template-columns: 1fr; } }
 
 .project-eyebrow { color: var(--accent); }
 .project-title { margin: 0; }
 .project-desc { margin: 0; color: var(--ink); }
+/* Optional: a generalised sector/period line under the title ("a retail
+   client · 2024"), and a note saying why a card has no link. */
+.project-meta { margin: 0; color: var(--ink-muted); }
+.project-note { margin: 0; margin-top: auto; color: var(--ink-muted); }
 .project-links { display: flex; gap: var(--space-4); margin-top: auto; }
 .project-links a {
   display: inline-flex; align-items: center; min-height: 44px;
@@ -466,6 +492,72 @@ button.tag[aria-pressed="true"] { background: var(--brand); border-color: var(--
   transition: color var(--duration-fast) var(--ease-standard);
 }
 .project-links a:hover { color: var(--brand); text-decoration: underline; }
+
+/* Card anatomy: `.project-body` then `.project-footer`, in that reading order.
+   The body runs eyebrow → title → meta → description → tags, so the tags sit
+   under the sentence they qualify; the footer carries the note and the route
+   it explains, behind a decorative `border` hairline.
+
+   Inside the body, spacing is margins on a gap-less column: eyebrow → title
+   space-1, title → meta space-1, prose space-3, tags space-4. Tags to hairline
+   is the card's own space-6 gap, in every card at every width. */
+.project-body { display: flex; flex-direction: column; }
+.project-card .project-body > .project-title { margin-top: 0; }
+.project-card .project-body > .project-eyebrow + .project-title { margin-top: var(--space-1); }
+.project-card .project-body > .project-meta { margin-top: var(--space-1); }
+.project-card .project-body > .project-desc { margin-top: var(--space-3); }
+.project-card .project-body > .tag-row { margin-top: var(--space-4); }
+
+.project-footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.project-footer .project-note { margin-top: 0; }
+.project-footer .project-links { margin-top: 0; }
+
+/* Plain cards: each tile spans two rows of `.project-grid` and takes them as a
+   subgrid, so siblings in a row share one body track and one footer track —
+   their hairlines sit at the same height whatever their copy length, and the
+   bottom-aligned footers put the routes on one baseline. Without subgrid the
+   flex column above still pushes the footer down: routes aligned, hairlines
+   not, nothing broken. */
+@supports (grid-template-rows: subgrid) {
+  .project-card:not(.featured) {
+    grid-row: span 2;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+  /* In a grid area `margin-top: auto` bottom-aligns the item, so a footer
+     shorter than its track would sink below its sibling's hairline. Stretch
+     it to the track; its own `justify-content: flex-end` keeps the route down. */
+  .project-card:not(.featured) .project-footer { margin-top: 0; align-self: stretch; }
+}
+
+/* Featured card: the description is held to `measure-prose`, since at the
+   full row it would otherwise run past 100 characters a line. The footer
+   becomes a row under the same hairline — note left, route right — and stacks
+   note-over-route at 720px and below, where the row can't hold both. */
+.project-card.featured .project-body > .project-desc { max-width: var(--measure-prose); }
+.project-card.featured .project-footer {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-6);
+  margin-top: 0;
+}
+.project-card.featured .project-footer .project-links { flex: none; margin-left: auto; }
+@media (max-width: 720px) {
+  .project-card.featured .project-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .project-card.featured .project-footer .project-links { margin-left: 0; }
+}
 
 /* ---- Status ---- */
 
