@@ -1248,6 +1248,11 @@ html {
     display: grid;
     grid-template-rows: subgrid;
   }
+  /* In a grid area `margin-top: auto` bottom-aligns the item, so a footer
+     shorter than its track would sink below its sibling's hairline. Stretch
+     it to the track instead; its own `justify-content: flex-end` keeps the
+     route at the bottom. */
+  .project-card:not(.featured) .project-footer { margin-top: 0; align-self: stretch; }
 }
 
 .project-card.featured .project-footer {
