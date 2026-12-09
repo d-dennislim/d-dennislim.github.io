@@ -971,6 +971,46 @@ body {
   padding-top: var(--space-6);
 }
 
+/* The jacket beside the shelf.
+
+   The tier rows are max-content wide, and at full container width that left a
+   column of ~226px empty to the right of them while the jacket sat alone in a
+   row below, under a divider and beside a one-line caption: the page's most
+   distinctive credential read as a footnote. Where there is room, it takes that
+   column as a feature tile instead, centred against the shelf, caption beneath.
+
+   The switch is a container query on the section's own width, not a viewport
+   breakpoint, and it is the --container token: side by side needs the tier
+   rows (765px with counts, measured) + a space-8 gap + the 132px jacket, 929px.
+   At a 961px viewport the inner is 897px and it doesn't fit; the bare minimum
+   arrives around 993px with the caption squeezed to the jacket's own width.
+   The full 960px container is the nearest token above that, so the layout
+   switches when the section is at full width, the same reasoning as the 960px
+   badge step above. Below it, the stacked order and the divider are unchanged.
+
+   The jacket's size is untouched: still the shelf badge plus one space-6 step. */
+.cert-layout { container-type: inline-size; }
+
+@container (min-width: 960px) {
+  .cert-body {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: var(--space-8);
+    align-items: center;
+  }
+  .cert-jacket-block {
+    flex-direction: column;
+    gap: var(--space-4);
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+    text-align: center;
+  }
+  /* The column is ~163px, so the caption takes two lines; balance them rather
+     than leave one word alone on the second. */
+  .cert-jacket-block .cert-caption { text-wrap: balance; }
+}
+
 /* An action whose destination doesn't exist yet.
 
    The design system already styles `.btn[aria-disabled="true"]` — 0.45 opacity,
